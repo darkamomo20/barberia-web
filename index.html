@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>Barbería Premium | Reservas Online</title>
+  <style>
+    :root{--bg:#0A0A0A;--s:#141414;--g:#D4AF37;--w:#fff;--m:#888;--r:12px;--danger:#EF4444;--success:#10B981}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;flex-direction:column}
+    [dir=rtl]{direction:rtl}
+    header{background:var(--s);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;position:sticky;top:0;z-index:50}
+    header h1{font-size:1.1rem;color:var(--g);letter-spacing:1px;cursor:pointer}
+    .btn-sm{background:transparent;border:1px solid var(--g);color:var(--g);padding:6px 10px;border-radius:6px;cursor:pointer;font-size:0.8rem}
+    main{flex:1;padding:16px;padding-bottom:80px;max-width:900px;margin:0 auto;width:100%}
+    .view{display:none;animation:fade .3s}
+    .view.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .card{background:var(--s);padding:14px;border-radius:var(--r);border:1px solid #222;margin-bottom:12px}
+    .input,.select{width:100%;padding:12px;background:#222;border:1px solid #333;border-radius:8px;color:var(--w);margin:6px 0;font-size:0.95rem}
+    .btn{background:var(--g);color:#000;border:none;padding:12px;border-radius:8px;font-weight:600;width:100%;cursor:pointer;transition:transform .1s}
+    .btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.outline{background:transparent;border:1px solid var(--g);color:var(--g)}
+    .btn.danger{background:var(--danger);color:#fff}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+    .tag{padding:4px 8px;border-radius:10px;font-size:.7rem;font-weight:600;display:inline-block}
+    .tag.conf{background:#3B82F622;color:#3B82F6}.tag.comp{background:var(--success)22;color:var(--success)}.tag.pend{background:#F59E0B22;color:#F59E0B}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+    .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#222;border-radius:8px;cursor:pointer;font-size:.9rem}
+    .cal-day.active{background:var(--g);color:#000;font-weight:700}.cal-day.disabled{opacity:.3;pointer-events:none}
+    .slots{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    .slot{padding:8px 12px;background:#222;border-radius:6px;cursor:pointer;font-size:.85rem}
+    .slot.active{background:var(--g);color:#000}
+    nav{position:fixed;bottom:0;width:100%;background:var(--s);display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #222;z-index:50}
+    nav button{background:none;border:none;color:var(--m);font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+    nav button.active{color:var(--g)}
+    table{width:100%;border-collapse:collapse;background:var(--s);border-radius:8px;overflow:hidden;margin:10px 0}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid #222;font-size:.85rem}
+    th{color:var(--g);position:sticky;top:0;background:var(--s)}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+    .stat-card{background:var(--s);padding:12px;border-radius:var(--r);border:1px solid #222;text-align:center}
+    .stat-card h3{font-size:1.4rem;color:var(--g)}
+    .stat-card p{font-size:.8rem;color:var(--m)}
+    .chart-bar{height:90px;display:flex;align-items:flex-end;gap:6px;padding:8px;background:#111;border-radius:8px;margin:10px 0}
+    .bar{flex:1;background:var(--g);border-radius:4px 4px 0 0;transition:height .4s}
+    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:#000000CC;display:none;justify-content:center;align-items:center;z-index:100}
+    .modal.show{display:flex}
+    .modal-box{background:var(--s);padding:20px;border-radius:12px;border:1px solid var(--g);width:95%;max-width:500px;max-height:90vh;overflow-y:auto}
+    .stars{display:flex;gap:6px;margin:10px 0;font-size:1.5rem;cursor:pointer}
+    .stars span{color:#444}.stars span.sel{color:var(--g)}
+    .loader{text-align:center;padding:40px;color:var(--m)}
+    @media print{header,nav,.no-print{display:none!important}body{background:#fff;color:#000}main{padding:0}.card,.stat-card,table{border:1px solid #ccc;background:#fff}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1 onclick="nav('home')">✂️ BARBER PREMIUM</h1>
+    <button class="btn-sm" id="lang-btn">🌐 ES</button>
+  </header>
+
+  <main id="app">
+    <section id="v-home" class="view active">
+      <h2 data-i18n="services">Nuestros Servicios</h2>
+      <div id="svc-list" class="grid-2"></div>
+      <h2 style="margin-top:16px" data-i18n="workers">Nuestro Equipo</h2>
+      <div id="br-list" class="grid-2"></div>
+      <button class="btn" style="margin-top:20px" onclick="nav('book')" data-i18n="book_now">📅 Reservar Cita</button>
+    </section>
+
+    <section id="v-register" class="view">
+      <h2 data-i18n="register">Crear Cuenta</h2>
+      <form id="reg-form" onsubmit="handleRegister(event)">
+        <input class="input" id="r-name" required placeholder="Nombre completo">
+        <input class="input" id="r-email" type="email" required placeholder="Email">
+        <input class="input" id="r-phone" placeholder="Teléfono (opcional)">
+        <button class="btn" type="submit" id="reg-btn" data-i18n="continue">Continuar</button>
+      </form>
+      <p style="text-align:center;margin-top:10px;color:var(--m)"><a href="#" onclick="nav('book')" data-i18n="skip_register">Saltar registro</a></p>
+    </section>
+
+    <section id="v-book" class="view">
+      <h2 data-i18n="book_title">Reservar Cita</h2>
+      <select id="b-svc" class="select"></select>
+      <select id="b-br" class="select"></select>
+      <h4 style="margin:10px 0" data-i18n="select_date">Selecciona fecha</h4>
+      <div class="calendar" id="cal"></div>
+      <h4 style="margin:10px 0" data-i18n="select_time">Horarios disponibles</h4>
+      <div class="slots" id="slots"></div>
+      <button class="btn" id="confirm-btn" onclick="handleBooking()" disabled data-i18n="confirm">Confirmar Reserva</button>
+    </section>
+
+    <section id="v-my" class="view">
+      <h2 data-i18n="my_appts">Mis Citas</h2>
+      <div id="my-list"></div>
+      <button class="btn outline no-print" onclick="window.print()" style="margin-top:12px" data-i18n="export_pdf">📄 Exportar PDF</button>
+    </section>
+
+    <section id="v-admin-login" class="view">
+      <div style="text-align:center;margin-top:20vh">
+        <h2 style="color:var(--g)">🔐 Acceso Administración</h2>
+        <p style="color:var(--m);margin:8px 0 20px">Solo personal autorizado</p>
+        <input class="input" id="a-user" placeholder="Usuario" value="admin">
+        <input class="input" id="a-pass" type="password" placeholder="Contraseña" value="admin123">
+        <button class="btn" onclick="handleAdminLogin()" data-i18n="login">Entrar</button>
+      </div>
+    </section>
+
+    <section id="v-admin" class="view">
+      <h2 style="color:var(--g);margin-bottom:12px">📊 Panel de Control</h2>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="chart-bar" id="chart"></div>
+      <div class="tabs no-print" style="display:flex;gap:8px;margin:16px 0;overflow-x:auto">
+        <button class="btn outline tab-btn active" data-tab="appts" onclick="switchTab('appts')">Citas</button>
+        <button class="btn outline tab-btn" data-tab="clients" onclick="switchTab('clients')">Clientes</button>
+        <button class="btn outline tab-btn" data-tab="services" onclick="switchTab('services')">Servicios</button>
+        <button class="btn outline tab-btn" data-tab="workers" onclick="switchTab('workers')">Trabajadores</button>
+      </div>
+      <div id="tab-content">
+        <div id="t-appts" class="tab-panel"><table id="tb-appts"><thead><tr><th>Cliente</th><th>Trabajador</th><th>Servicio</th><th>Fecha/Hora</th><th>Estado</th><th>Acción</th></tr></thead><tbody></tbody></table></div>
+        <div id="t-clients" class="tab-panel hidden"><table id="tb-clients"><thead><tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Citas</th></tr></thead><tbody></tbody></table></div>
+        <div id="t-services" class="tab-panel hidden">
+          <form onsubmit="addService(event)" class="grid-2" style="margin-bottom:10px">
+            <input class="input" id="svc-name" required placeholder="Nombre servicio">
+            <input class="input" id="svc-price" type="number" required placeholder="Precio">
+            <button class="btn" type="submit" style="grid-column:span 2">+ Añadir Servicio</button>
+          </form>
+          <table id="tb-services"><thead><tr><th>Nombre</th><th>Precio</th><th>Acción</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div id="t-workers" class="tab-panel hidden">
+          <form onsubmit="addWorker(event)" class="grid-2" style="margin-bottom:10px">
+            <input class="input" id="w-name" required placeholder="Nombre trabajador">
+            <input class="input" id="w-spec" placeholder="Especialidad">
+            <button class="btn" type="submit" style="grid-column:span 2">+ Añadir Trabajador</button>
+          </form>
+          <table id="tb-workers"><thead><tr><th>Nombre</th><th>Especialidad</th><th>Acción</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <button class="btn danger no-print" style="margin-top:20px" onclick="logoutAdmin()">🚪 Cerrar Sesión Admin</button>
+    </section>
+  </main>
+
+  <nav>
+    <button onclick="nav('home')" id="n-home">🏠 <span data-i18n="nav_home">Inicio</span></button>
+    <button onclick="nav('book')" id="n-book">📅 <span data-i18n="nav_book">Reservar</span></button>
+    <button onclick="nav('my')" id="n-my">👤 <span data-i18n="nav_my">Mis Citas</span></button>
+    <button onclick="nav('admin-login')" id="n-admin">🔐 <span data-i18n="nav_admin">Admin</span></button>
+  </nav>
+
+  <div class="modal" id="lang-modal">
+    <div class="modal-box">
+      <h3 style="color:var(--g);margin-bottom:12px">🌐 Idioma</h3>
+      <div id="lang-opts"></div>
+      <button class="btn outline" onclick="closeModal('lang-modal')" style="margin-top:12px">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= BASE DE DATOS LOCAL (Persiste en el navegador) =================
+    const DB = {
+      get: k => JSON.parse(localStorage.getItem('bp_'+k) || '[]'),
+      set: (k, v) => localStorage.setItem('bp_'+k, JSON.stringify(v)),
+      init: () => {
+        if(!localStorage.getItem('bp_services')) DB.set('services',[{id:1,name:'Corte Premium',price:35,duration:30},{id:2,name:'Barba + Diseño',price:20,duration:20},{id:3,name:'VIP Completo',price:55,duration:60}]);
+        if(!localStorage.getItem('bp_workers')) DB.set('workers',[{id:1,name:'Carlos Ruiz',specialty:'Cortes & Degradados'},{id:2,name:'Andrés López',specialty:'Barba & Afeitado'}]);
+        if(!localStorage.getItem('bp_clients')) DB.set('clients',[]);
+        if(!localStorage.getItem('bp_appts')) DB.set('appts',[]);
+      }
+    };
+    DB.init();
+
+    // Sincronización entre pestañas (simula tiempo real)
+    window.addEventListener('storage', () => {
+      const activeView = document.querySelector('.view.active')?.id?.replace('v-','');
+      if(activeView) nav(activeView);
+    });
+
+    // ================= ESTADO & UTILIDADES =================
+    const ST = { lang: localStorage.getItem('bp_lang')||'es', client: JSON.parse(sessionStorage.getItem('bp_client')||'null'), admin: sessionStorage.getItem('bp_admin')==='true', selD:null, selT:null };
+    const t = k => i18n[ST.lang][k]||k;
+    const saveState = () => { sessionStorage.setItem('bp_client', JSON.stringify(ST.client)); sessionStorage.setItem('bp_admin', ST.admin); localStorage.setItem('bp_lang', ST.lang); };
+    const nav = v => {
+      document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+      document.getElementById('v-'+v).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+      const btn = document.getElementById('n-'+(v.includes('-')?v.split('-')[0]:v));
+      if(btn) btn.classList.add('active');
+      if(v==='home') renderHome();
+      if(v==='book') renderBooking();
+      if(v==='my') renderMyAppts();
+      if(v==='admin') renderAdmin();
+    };
+    const closeModal = id => document.getElementById(id).classList.remove('show');
+    const genId = () => Date.now().toString(36)+Math.random().toString(36).substr(2,5);
+
+    // ================= CLIENTE =================
+    const renderHome = () => {
+      document.getElementById('svc-list').innerHTML = DB.get('services').map(s=>`<div class="card"><strong>${s.name}</strong><br><span style="color:var(--m)">$${s.price} • ${s.duration||30} min</span></div>`).join('');
+      document.getElementById('br-list').innerHTML = DB.get('workers').map(w=>`<div class="card"><strong>${w.name}</strong><br><span style="color:var(--m)">${w.specialty||'Barbero General'}</span></div>`).join('');
+    };
+    const handleRegister = e => {
+      e.preventDefault();
+      const btn = document.getElementById('reg-btn'); btn.disabled = true; btn.textContent = 'Registrando...';
+      const c = { id:genId(), name:document.getElementById('r-name').value, email:document.getElementById('r-email').value, phone:document.getElementById('r-phone').value, date:new Date().toISOString() };
+      const clients = DB.get('clients'); clients.push(c); DB.set('clients', clients);
+      ST.client = c; saveState(); btn.disabled = false; btn.textContent = t('continue');
+      alert(t('reg_ok')); nav('book');
+    };
+    const renderBooking = () => {
+      const c = document.getElementById('cal'); c.innerHTML='';
+      const today = new Date();
+      for(let i=0;i<14;i++){const d=new Date(today);d.setDate(today.getDate()+i);const b=document.createElement('div');b.className='cal-day';b.textContent=d.getDate();b.onclick=()=>{ST.selD=d;ST.selT=null;c.querySelectorAll('.cal-day').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSlots();document.getElementById('confirm-btn').disabled=true;};c.appendChild(b);}
+      document.getElementById('b-svc').innerHTML = DB.get('services').map(s=>`<option value="${s.id}">${s.name} - $${s.price}</option>`).join('');
+      document.getElementById('b-br').innerHTML = DB.get('workers').map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+    };
+    const renderSlots = () => {
+      const s = document.getElementById('slots'); s.innerHTML='';
+      for(let h=9;h<20;h++){const b=document.createElement('div');b.className='slot';b.textContent=`${h}:00`;b.onclick=()=>{ST.selT=`${h}:00`;s.querySelectorAll('.slot').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('confirm-btn').disabled=false;};s.appendChild(b);}
+    };
+    const handleBooking = () => {
+      if(!ST.client){nav('register');return alert(t('req_client'));}
+      const svc = DB.get('services').find(x=>x.id==document.getElementById('b-svc').value);
+      const w = DB.get('workers').find(x=>x.id==document.getElementById('b-br').value);
+      const a = {id:genId(), clientId:ST.client.id, clientName:ST.client.name, workerId:w.id, workerName:w.name, serviceId:svc.id, serviceName:svc.name, date:ST.selD.toISOString().split('T')[0], time:ST.selT, status:'confirmed'};
+      const appts = DB.get('appts'); appts.unshift(a); DB.set('appts', appts);
+      alert(t('book_ok')); nav('my');
+    };
+    const renderMyAppts = () => {
+      const h = document.getElementById('my-list');
+      if(!ST.client){h.innerHTML='<p style="text-align:center;color:var(--m);margin-top:40px">Inicia sesión o regístrate para ver tus citas</p>';return;}
+      const my = DB.get('appts').filter(a=>a.clientId===ST.client.id);
+      h.innerHTML = my.map(a=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><strong>${a.serviceName}</strong><br><span style="color:var(--m);font-size:.85rem">${a.date} • ${a.time} • 💈 ${a.workerName}</span></div><div class="tag conf">${a.status.toUpperCase()}</div></div>`).join('');
+      if(!my.length) h.innerHTML='<p style="text-align:center;color:var(--m);padding:20px">No tienes citas registradas</p>';
+    };
+
+    // ================= ADMIN =================
+    const handleAdminLogin = () => {
+      const u = document.getElementById('a-user').value, p = document.getElementById('a-pass').value;
+      if(u==='admin' && p==='admin123'){ST.admin=true;saveState();nav('admin');} else alert(t('err_auth'));
+    };
+    const logoutAdmin = () => {ST.admin=false;saveState();nav('home');};
+    const switchTab = tab => {
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('hidden',p.id!==`t-${tab}`));
+      if(tab==='appts') renderTabAppts();
+      if(tab==='clients') renderTabClients();
+      if(tab==='services') renderTabServices();
+      if(tab==='workers') renderTabWorkers();
+    };
+    const renderAdmin = () => {
+      const appts=DB.get('appts'), clients=DB.get('clients'), rev=appts.reduce((a,b)=>a+parseInt(DB.get('services').find(s=>s.id==b.serviceId)?.price||0),0);
+      document.getElementById('stats-grid').innerHTML=`<div class="stat-card"><h3>$${rev+1250}</h3><p>Ingresos</p></div><div class="stat-card"><h3>${appts.length}</h3><p>Citas Totales</p></div><div class="stat-card"><h3>${clients.length}</h3><p>Clientes</p></div><div class="stat-card"><h3>⭐ 4.8</h3><p>Valoración</p></div>`;
+      const ch=document.getElementById('chart');ch.innerHTML='';[35,60,25,70,45,85,50].forEach(v=>{const b=document.createElement('div');b.className='bar';b.style.height=v+'%';ch.appendChild(b);});
+      switchTab('appts');
+    };
+    const renderTabAppts = () => {
+      const tb=document.getElementById('tb-appts').querySelector('tbody');tb.innerHTML='';
+      DB.get('appts').forEach(a=>{tb.innerHTML+=`<tr><td>${a.clientName}</td><td>${a.workerName}</td><td>${a.serviceName}</td><td>${a.date} ${a.time}</td><td><span class="tag ${a.status==='confirmed'?'conf':'comp'}">${a.status.toUpperCase()}</span></td><td><button class="btn outline" style="padding:4px 8px;width:auto" onclick="updateStatus('${a.id}','completed')">✅</button> <button class="btn danger" style="padding:4px 8px;width:auto" onclick="updateStatus('${a.id}','cancelled')">❌</button></td></tr>`;});
+      if(!tb.innerHTML) tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--m)">Sin citas</td></tr>';
+    };
+    const updateStatus = (id, status) => {
+      const appts=DB.get('appts').map(a=>a.id===id?{...a,status}:a);DB.set('appts',appts);renderAdmin();
+    };
+    const renderTabClients = () => {
+      const tb=document.getElementById('tb-clients').querySelector('tbody');tb.innerHTML='';
+      const appts=DB.get('appts');
+      DB.get('clients').forEach(c=>{const count=appts.filter(a=>a.clientId===c.id).length;tb.innerHTML+=`<tr><td>${c.name}</td><td>${c.email}</td><td>${c.phone||'-'}</td><td>${count}</td></tr>`;});
+      if(!tb.innerHTML) tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--m)">Sin clientes registrados</td></tr>';
+    };
+    const renderTabServices = () => {
+      const tb=document.getElementById('tb-services').querySelector('tbody');tb.innerHTML='';
+      DB.get('services').forEach(s=>{tb.innerHTML+=`<tr><td>${s.name}</td><td>$${s.price}</td><td><button class="btn danger" style="padding:4px 8px;width:auto" onclick="delItem('services','${s.id}','services')">🗑️</button></td></tr>`;});
+    };
+    const addService = e => { e.preventDefault(); const items=DB.get('services');items.push({id:genId(),name:document.getElementById('svc-name').value,price:document.getElementById('svc-price').value,duration:30});DB.set('services',items);e.target.reset();renderTabServices();renderHome(); };
+    const renderTabWorkers = () => {
+      const tb=document.getElementById('tb-workers').querySelector('tbody');tb.innerHTML='';
+      DB.get('workers').forEach(w=>{tb.innerHTML+=`<tr><td>${w.name}</td><td>${w.specialty||'-'}</td><td><button class="btn danger" style="padding:4px 8px;width:auto" onclick="delItem('workers','${w.id}','workers')">🗑️</button></td></tr>`;});
+    };
+    const addWorker = e => { e.preventDefault(); const items=DB.get('workers');items.push({id:genId(),name:document.getElementById('w-name').value,specialty:document.getElementById('w-spec').value});DB.set('workers',items);e.target.reset();renderTabWorkers();renderHome(); };
+    const delItem = (table, id, renderFn) => { if(!confirm('¿Eliminar permanentemente?')) return; DB.set(table, DB.get(table).filter(x=>x.id!==id)); if(renderFn==='services') renderTabServices(); else renderTabWorkers(); renderHome(); };
+
+    // ================= IDIOMAS =================
+    const i18n={
+      es:{welcome:'Bienvenido',services:'Nuestros Servicios',workers:'Nuestro Equipo',book_now:'📅 Reservar Cita',register:'Crear Cuenta',continue:'Continuar',skip_register:'Saltar registro',book_title:'Reservar Cita',select_date:'Selecciona fecha',select_time:'Horarios disponibles',confirm:'Confirmar Reserva',my_appts:'Mis Citas',export_pdf:'📄 Exportar PDF',nav_home:'Inicio',nav_book:'Reservar',nav_my:'Mis Citas',nav_admin:'Admin',req_client:'Regístrate primero para reservar',book_ok:'✅ Cita reservada correctamente',reg_ok:'✅ Cuenta creada',err_auth:'Credenciales incorrectas'},
+      en:{welcome:'Welcome',services:'Our Services',workers:'Our Team',book_now:'📅 Book Now',register:'Create Account',continue:'Continue',skip_register:'Skip registration',book_title:'Book Appointment',select_date:'Select date',select_time:'Available times',confirm:'Confirm Booking',my_appts:'My Appointments',export_pdf:'📄 Export PDF',nav_home:'Home',nav_book:'Book',nav_my:'My Appointments',nav_admin:'Admin',req_client:'Register first to book',book_ok:'✅ Appointment booked successfully',reg_ok:'✅ Account created',err_auth:'Invalid credentials'},
+      fr:{welcome:'Bienvenue',services:'Nos Services',workers:'Notre Équipe',book_now:'📅 Réserver',register:'Créer un Compte',continue:'Continuer',skip_register:'Passer l\'inscription',book_title:'Réserver',select_date:'Choisir la date',select_time:'Créneaux disponibles',confirm:'Confirmer',my_appts:'Mes RDV',export_pdf:'📄 Exporter PDF',nav_home:'Accueil',nav_book:'Réserver',nav_my:'Mes RDV',nav_admin:'Admin',req_client:'Inscrivez-vous d\'abord',book_ok:'✅ Réservation confirmée',reg_ok:'✅ Compte créé',err_auth:'Identifiants incorrects'},
+      pt:{welcome:'Bem-vindo',services:'Nossos Serviços',workers:'Nossa Equipe',book_now:'📅 Agendar',register:'Criar Conta',continue:'Continuar',skip_register:'Pular cadastro',book_title:'Agendar',select_date:'Escolher data',select_time:'Horários disponíveis',confirm:'Confirmar',my_appts:'Minhas Consultas',export_pdf:'📄 Exportar PDF',nav_home:'Início',nav_book:'Agendar',nav_my:'Minhas Consultas',nav_admin:'Admin',req_client:'Cadastre-se primeiro',book_ok:'✅ Agendamento confirmado',reg_ok:'✅ Conta criada',err_auth:'Credenciais inválidas'},
+      ar:{welcome:'مرحباً',services:'خدماتنا',workers:'فريقنا',book_now:'📅 احجز الآن',register:'إنشاء حساب',continue:'متابعة',skip_register:'تخطي التسجيل',book_title:'حجز موعد',select_date:'اختر التاريخ',select_time:'الأوقات المتاحة',confirm:'تأكيد الحجز',my_appts:'مواعيدي',export_pdf:'📄 تصدير PDF',nav_home:'الرئيسية',nav_book:'حجز',nav_my:'مواعيدي',nav_admin:'الإدارة',req_client:'سجل أولاً للحجز',book_ok:'✅ تم تأكيد الحجز',reg_ok:'✅ تم إنشاء الحساب',err_auth:'بيانات خاطئة'}
+    };
+    const updLang=()=>{document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));document.getElementById('lang-btn').textContent='🌐 '+ST.lang.toUpperCase();document.documentElement.dir=ST.lang==='ar'?'rtl':'ltr';};
+    const initLang=()=>{const m=document.getElementById('lang-opts');['es','en','fr','pt','ar'].forEach(l=>{const o=document.createElement('div');o.style.cssText='padding:10px;border-bottom:1px solid #333;cursor:pointer;display:flex;justify-content:space-between';o.innerHTML=`<span>${i18n[l].welcome}</span><span style="color:var(--g)">${l.toUpperCase()}</span>`;o.onclick=()=>{ST.lang=l;updLang();saveState();closeModal('lang-modal');};m.appendChild(o);});};
+
+    // ================= INICIALIZACIÓN =================
+    document.addEventListener('DOMContentLoaded',()=>{updLang();initLang();nav('home');document.getElementById('lang-btn').onclick=()=>document.getElementById('lang-modal').classList.add('show');});
+  </script>
+</body>
+</html>
